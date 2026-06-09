@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Seth Restaurant</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #111;
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .hero { text-align: center; }
+        .hero h1 { color: #ffb703; font-size: 3rem; margin-bottom: 10px; }
+        
+        /* Floating Chat Widget Style */
+        #chat-widget-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #ffb703;
+            color: #000;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 183, 3, 0.4);
+        }
+        #chat-box {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 360px;
+            height: 500px;
+            background: #1e1e1e;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chat-header {
+            background: #ffb703;
+            color: #000;
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message {
+            padding: 10px 14px;
+            border-radius: 10px;
+            max-width: 75%;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        .user { background: #ffb703; color: #000; align-self: flex-end; }
+        .bot { background: #2d2d2d; color: #fff; align-self: flex-start; }
+        .chat-input-area {
+            display: flex;
+            padding: 10px;
+            background: #141414;
+            border-top: 1px solid #333;
+        }
+        .chat-input-area input {
+            flex: 1;
+            background: #2d2d2d;
+            border: none;
+            padding: 12px;
+            color: #fff;
+            border-radius: 8px;
+            outline: none;
+        }
+        .chat-input-area button {
+            background: #ffb703;
+            border: none;
+            padding: 0 15px;
+            margin-left: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Kolachi / Kababjees Style Restaurant</h1>
+        <p>Seth ki asli website yahan hogi... Niche kone mein check karo bot hazir hai!</p>
+    </div>
+
+    <button id="chat-widget-button" onclick="toggleChat()">💬</button>
+
+    <div id="chat-box">
+        <div class="chat-header">
+            <span>Al-Chemist AI Waiter 🍖</span>
+            <button style="background:none; border:none; cursor:pointer; font-size:1.2rem;" onclick="toggleChat()">❌</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">Ao salaam alaikum jani! Main aapka AI waiter hu. Aaj kya khane ka mood hai? ✨</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="user-input" placeholder="Yahan likhein..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // Har browser tab ke liye ek unique session banate hain
+        const sessionId = 'web_session_' + Math.random().toString(36).substring(7);
+
+        function toggleChat() {
+            const chatBox = document.getElementById('chat-box');
+            chatBox.style.display = chatBox.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const messageText = input.value.trim();
+            if (!messageText) return;
+
+            // User ka message screen par dikhao
+            appendMessage(messageText, 'user');
+            input.value = '';
+
+            // Loading state dikhao
+            const loadingId = appendMessage('⏳ Soch raha hu...', 'bot');
+
+            try {
+                // Hamare local backend ko hit maar rahe hain
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: sessionId, message: messageText })
+                });
+                const data = await response.json();
+                
+                // Loading hata kar asli jawab dikhao
+                document.getElementById(loadingId).remove();
+                appendMessage(data.reply, 'bot');
+            } catch (error) {
+                document.getElementById(loadingId).innerText = "Yaar internet thora tight lag raha hai!";
+            }
+        }
+
+        function appendMessage(text, sender) {
+            const container = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            const id = 'msg_' + Math.random().toString(36).substring(7);
+            messageDiv.id = id;
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerText = text;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight; // Auto scroll down
+            return id;
+        }
+    </script>
+</body>
+</html>
